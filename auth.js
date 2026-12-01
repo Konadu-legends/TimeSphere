@@ -307,7 +307,7 @@
     event.preventDefault();
     const code = $('#auth-verification-code').value.trim();
     const button = $('#auth-verify-submit');
-    if (!/^\\d{6}$/.test(code)) return message('Enter the 6-digit code from your email.', true);
+    if (!/^\d{6}$/.test(code)) return message('Enter the 6-digit code from your email.', true);
     button.disabled = true;
     button.textContent = 'Verifying…';
     try {
