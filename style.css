@@ -473,3 +473,9 @@ body{font-size:15px;font-weight:550;letter-spacing:.08px;background:var(--bg);co
 .auth-theme-toggle:hover{filter:brightness(1.12)}
 .auth-story-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:650px){.auth-theme-toggle{padding:8px 10px;font-size:10px}}
+
+
+/* Keep the account dropdown above dashboard cards and panels */
+.topbar{position:relative;z-index:100;overflow:visible}
+.top-actions,.account-menu{position:relative;z-index:101}
+.account-dropdown{z-index:102}
