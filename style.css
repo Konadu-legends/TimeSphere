@@ -205,3 +205,49 @@
 [data-theme="dark"] .auth-divider span{background:#3a4762}
 [data-theme="dark"] .auth-note,[data-theme="dark"] .auth-legal{color:#aebbd0}
 [data-theme="dark"] .auth-heading-icon{background:linear-gradient(145deg,#40366c,#302951);color:#d4caff}
+
+
+/* Top-right account menu */
+.top-actions{position:relative}
+.account-menu{position:relative;z-index:30}
+.account-trigger{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 10px 5px 6px;border:1px solid var(--line,#e7eaf2);border-radius:14px;background:var(--panel,#fff);color:var(--text,#1b2540);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.account-trigger:hover,.account-trigger[aria-expanded="true"]{border-color:#8b79ed;box-shadow:0 5px 18px #6654ce18}
+.account-avatar{display:grid;place-items:center;width:33px;height:33px;flex:0 0 33px;border-radius:11px;background:linear-gradient(145deg,#604bd0,#9a83f5);color:#fff;font-size:14px;font-weight:850}
+.account-trigger-copy{display:grid;text-align:left;gap:2px;max-width:116px}
+.account-trigger-copy b{font-size:11px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-trigger-copy small{font-size:9px;color:var(--muted,#8791a6)}
+.account-chevron{font-size:15px;color:var(--muted,#8791a6);margin-left:2px}
+.account-dropdown{position:absolute;right:0;top:calc(100% + 11px);width:270px;padding:13px;border:1px solid var(--line,#e6e9f1);border-radius:17px;background:var(--panel,#fff);box-shadow:0 18px 50px #17213d24;color:var(--text,#1b2540);z-index:80}
+.account-dropdown[hidden],.account-signout-confirm[hidden],.account-menu-error[hidden]{display:none}
+.account-dropdown-person{display:flex;align-items:center;gap:11px;padding:5px 4px 10px}
+.account-avatar-large{width:42px;height:42px;flex-basis:42px;border-radius:14px;font-size:17px}
+.account-dropdown-person>div{display:grid;gap:4px;min-width:0}
+.account-dropdown-person b{font-size:12px;font-weight:850;overflow-wrap:anywhere}
+.account-dropdown-person small{font-size:10px;color:var(--muted,#8791a6);overflow-wrap:anywhere}
+.account-dropdown-divider{height:1px;background:var(--line,#e8eaf1);margin:4px 0 8px}
+.account-menu-action{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:0;border-radius:10px;background:transparent;color:var(--text,#26334d);font:700 12px inherit;text-align:left;cursor:pointer}
+.account-menu-action:hover{background:var(--soft,#f3f1ff)}
+.account-menu-action>span:first-child{width:20px;color:#7560dc;font-size:16px;text-align:center}
+.account-action-arrow{margin-left:auto;color:var(--muted,#8791a6)}
+.account-signout-action{color:#c04e58}
+.account-signout-action>span:first-child{color:#c04e58}
+.account-signout-confirm{padding:12px 9px 5px;border-top:1px solid var(--line,#e8eaf1);margin-top:5px}
+.account-signout-confirm>b,.account-signout-confirm>small{display:block}
+.account-signout-confirm>b{font-size:12px;font-weight:850}
+.account-signout-confirm>small{margin-top:5px;color:var(--muted,#8791a6);font-size:10px;line-height:1.5}
+.account-signout-confirm>div{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.account-signout-confirm .secondary-btn,.account-confirm-button{min-height:34px;padding:0 11px;border-radius:9px;font-size:10px;font-weight:800}
+.account-confirm-button{border:0;background:#c64d5b;color:white;cursor:pointer}
+.account-confirm-button:disabled{opacity:.65;cursor:wait}
+.account-menu-error{margin:9px 5px 2px;color:#c04e58;font-size:10px;line-height:1.5}
+@media(max-width:650px){
+ .account-trigger{min-height:40px;padding:4px}
+ .account-trigger-copy,.account-chevron{display:none}
+ .account-avatar{width:34px;height:34px}
+ .account-dropdown{right:0;width:min(270px,calc(100vw - 28px))}
+ .top-actions{gap:7px}
+}
+[data-theme="dark"] .account-trigger,[data-theme="dark"] .account-dropdown{background:#1c2941;border-color:#394866;color:#f0f3fc}
+[data-theme="dark"] .account-menu-action{color:#e5eafb}
+[data-theme="dark"] .account-menu-action:hover{background:#2b3555}
+[data-theme="dark"] .account-dropdown-divider,[data-theme="dark"] .account-signout-confirm{border-color:#394866}
