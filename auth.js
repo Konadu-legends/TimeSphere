@@ -52,8 +52,14 @@
     if (raw.includes('password should be') || raw.includes('password')) {
       return 'Please check your password. It must meet the password requirements and contain at least 6 characters.';
     }
-    if (raw.includes('email')) {
+    if (raw.includes('email rate limit') || raw.includes('rate limit')) {
+      return 'Too many signup or verification attempts. Please wait a little while before trying again.';
+    }
+    if (raw.includes('email') && (raw.includes('invalid') || raw.includes('malformed') || raw.includes('not valid'))) {
       return 'Please check that you entered a valid email address.';
+    }
+    if (raw.includes('email') && (raw.includes('smtp') || raw.includes('sending') || raw.includes('delivery'))) {
+      return 'Your email address looks okay, but the verification email could not be sent. Please try again later.';
     }
     if (raw.includes('network') || raw.includes('fetch')) {
       return 'We couldn’t reach TimeSphere right now. Check your internet connection and try again.';
@@ -251,7 +257,7 @@
     submit.disabled = true;
     submit.textContent = mode === 'signup' ? 'Creating account…' : 'Signing in…';
     message('');
-    const email = $('#auth-email').value.trim();
+    const email = $('#auth-email').value.trim().toLowerCase();
     const password = $('#auth-password').value;
     if (mode === 'signup' && password !== $('#auth-confirm-password').value) {
       submit.disabled = false;
