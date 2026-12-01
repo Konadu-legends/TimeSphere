@@ -17,8 +17,47 @@
   let saveQueue = Promise.resolve();
 
   function message(text, isError = false) {
-    errorBox.textContent = text || '';
-    errorBox.style.color = isError ? '#d45c5c' : '';
+    errorBox.replaceChildren();
+    errorBox.hidden = !text;
+    errorBox.className = 'auth-feedback' + (isError ? ' is-error' : ' is-success');
+    if (!text) return;
+    const icon = document.createElement('span');
+    icon.className = 'auth-feedback-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = isError ? '!' : '✓';
+    const copy = document.createElement('span');
+    copy.className = 'auth-feedback-copy';
+    copy.textContent = text;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'auth-feedback-close';
+    close.setAttribute('aria-label', 'Dismiss message');
+    close.textContent = '×';
+    close.addEventListener('click', () => { errorBox.hidden = true; errorBox.replaceChildren(); });
+    errorBox.append(icon, copy, close);
+  }
+
+  function friendlyAuthError(error) {
+    const raw = String(error?.message || '').toLowerCase();
+    if (raw.includes('invalid login credentials') || raw.includes('invalid_credentials')) {
+      return 'Those sign-in details don’t match an account. Check your email and password, or use “Forgot password?” to reset it.';
+    }
+    if (raw.includes('email not confirmed')) {
+      return 'Your email address hasn’t been confirmed yet. Open the confirmation link in your inbox, then try signing in again.';
+    }
+    if (raw.includes('user already registered') || raw.includes('already been registered')) {
+      return 'An account may already exist with this email. Try signing in, or reset your password if you can’t remember it.';
+    }
+    if (raw.includes('password should be') || raw.includes('password')) {
+      return 'Please check your password. It must meet the password requirements and contain at least 6 characters.';
+    }
+    if (raw.includes('email')) {
+      return 'Please check that you entered a valid email address.';
+    }
+    if (raw.includes('network') || raw.includes('fetch')) {
+      return 'We couldn’t reach TimeSphere right now. Check your internet connection and try again.';
+    }
+    return 'Something went wrong while accessing your account. Please try again in a moment.';
   }
 
   function setMode(next) {
@@ -183,7 +222,7 @@
         await enterApp(data.user);
       }
     } catch (error) {
-      message(error.message || 'Something went wrong. Please try again.', true);
+      message(friendlyAuthError(error), true);
     } finally {
       submit.disabled = false;
       submit.textContent = mode === 'signup' ? 'Create account' : 'Sign in';
@@ -193,9 +232,9 @@
   $('#auth-switch').addEventListener('click', () => setMode(mode === 'signin' ? 'signup' : 'signin'));
   $('#auth-reset').addEventListener('click', async () => {
     const email = $('#auth-email').value.trim();
-    if (!email) return message('Enter your email address first, then tap Forgot password?', true);
+    if (!email) return message('Enter the email address linked to your account first, then choose Forgot password? again.', true);
     const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
-    message(error ? error.message : 'If an account exists for that email, a password reset link has been sent.', !!error);
+    message(error ? friendlyAuthError(error) : 'If an account exists for that email, a password reset link has been sent. Check your inbox for the next step.', !!error);
   });
 
   client.auth.onAuthStateChange((event, session) => {
