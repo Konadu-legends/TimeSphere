@@ -66,12 +66,19 @@
 
   async function loadUserData(user) {
     activeUserId = user.id;
+    const localItems = JSON.parse(localStorage.getItem('timesphere-items-v1') || '[]');
+    if (localItems.length && !localStorage.getItem('timesphere-guest-backup-v1')) {
+      localStorage.setItem('timesphere-guest-backup-v1', JSON.stringify(localItems));
+    }
     localStorage.removeItem('timesphere-items-v1');
     const { data, error } = await client.from('user_data')
       .select('data').eq('user_id', user.id).maybeSingle();
     if (error) throw error;
     const saved = data?.data;
-    const items = Array.isArray(saved) ? saved : (Array.isArray(saved?.items) ? saved.items : []);
+    let items = Array.isArray(saved) ? saved : (Array.isArray(saved?.items) ? saved.items : []);
+    if (!data && localItems.length && window.confirm('TimeSphere found entries saved on this device. Would you like to import them into this account?')) {
+      items = localItems;
+    }
     localStorage.setItem('timesphere-items-v1', JSON.stringify(items));
     if (!data) {
       const { error: insertError } = await client.from('user_data')
