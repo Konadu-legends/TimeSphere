@@ -86,22 +86,66 @@
   }
 
   function addAccountControls(user) {
-    const profile = $('.profile');
-    if (!profile || profile.querySelector('#account-signout')) return;
-    profile.innerHTML = `
-      <div class="avatar" aria-hidden="true">${(user.user_metadata?.full_name || user.email || 'T').charAt(0).toUpperCase()}</div>
-      <div class="account-identity"><b>${(user.user_metadata?.full_name || 'My account').replace(/[&<>"]/g, '')}</b><small>${(user.email || '').replace(/[&<>"]/g, '')}</small></div>
-      <button type="button" id="account-signout" class="account-signout">Sign out</button>`;
-    $('#account-signout').addEventListener('click', async () => {
-      $('#account-signout').disabled = true;
+    const fullName = user.user_metadata?.full_name || 'My account';
+    const email = user.email || '';
+    const initial = (fullName !== 'My account' ? fullName : email || 'T').trim().charAt(0).toUpperCase();
+    const setText = (selector, value) => { const el = $(selector); if (el) el.textContent = value; };
+    setText('#account-trigger-name', fullName);
+    setText('#account-dropdown-name', fullName);
+    setText('#account-dropdown-email', email);
+    setText('#account-avatar', initial);
+    setText('#account-dropdown-avatar', initial);
+
+    const trigger = $('#account-trigger');
+    const dropdown = $('#account-dropdown');
+    if (!trigger || !dropdown || trigger.dataset.bound === 'true') return;
+    trigger.dataset.bound = 'true';
+    const closeMenu = () => {
+      dropdown.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      $('#account-signout-confirm').hidden = true;
+      $('#account-menu-error').hidden = true;
+    };
+    trigger.addEventListener('click', () => {
+      const opening = dropdown.hidden;
+      dropdown.hidden = !opening;
+      trigger.setAttribute('aria-expanded', String(opening));
+    });
+    $('#account-profile-action').addEventListener('click', () => {
+      closeMenu();
+      document.querySelector('[data-view="profile"]')?.click();
+    });
+    $('#account-signout-action').addEventListener('click', () => {
+      $('#account-signout-confirm').hidden = false;
+      $('#account-signout-action').hidden = true;
+      $('#account-menu-error').hidden = true;
+    });
+    $('#account-signout-cancel').addEventListener('click', () => {
+      $('#account-signout-confirm').hidden = true;
+      $('#account-signout-action').hidden = false;
+    });
+    $('#account-signout-confirm-button').addEventListener('click', async () => {
+      const button = $('#account-signout-confirm-button');
+      button.disabled = true;
+      button.textContent = 'Signing out…';
+      $('#account-menu-error').hidden = true;
       const { error } = await client.auth.signOut();
       if (error) {
-        $('#account-signout').disabled = false;
-        window.alert('Could not sign out: ' + error.message);
+        button.disabled = false;
+        button.textContent = 'Sign out';
+        $('#account-menu-error').textContent = 'We couldn’t sign you out. Please try again.';
+        $('#account-menu-error').hidden = false;
       } else {
+        closeMenu();
         localStorage.removeItem('timesphere-items-v1');
-        window.location.reload();
+        showAuth('You have been signed out safely.');
       }
+    });
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#account-menu')) closeMenu();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMenu();
     });
   }
 
