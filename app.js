@@ -1,10 +1,10 @@
-(()=>{
+(()=>{ 
 const $=s=>document.querySelector(s), today=()=>new Date().toISOString().slice(0,10);
 const storeKey='timesphere-items-v1';
 let list=new EventLinkedList(), view='dashboard', month=new Date(), miniMonth=new Date(), remindersTimer=null, traversalTimer=null, activeNodeId=null;
 let items=JSON.parse(localStorage.getItem(storeKey)||'[]');
 list.rebuildSorted(items);
-const save=()=>{items=list.toArray();localStorage.setItem(storeKey,JSON.stringify(items));};
+const save=()=>{items=list.toArray();localStorage.setItem(storeKey,JSON.stringify(items));if(window.TimeSphereCloud)window.TimeSphereCloud.save(items);};
 const labHistoryKey='timesphere-lab-history-v1';
 let labHistory=JSON.parse(localStorage.getItem(labHistoryKey)||'[]');
 function logLab(message){labHistory.unshift({message,at:new Date().toLocaleString()});labHistory=labHistory.slice(0,20);localStorage.setItem(labHistoryKey,JSON.stringify(labHistory));}
