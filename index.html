@@ -45,17 +45,6 @@
           <label id="auth-confirm-wrap" hidden>Confirm password<div class="password-field"><input id="auth-confirm-password" type="password" autocomplete="new-password" minlength="6" placeholder="Enter your password again"><button type="button" class="password-toggle" data-password-toggle="auth-confirm-password" aria-label="Show password">Show</button></div></label>
           <button class="primary-btn auth-submit" id="auth-submit" type="submit"><span>Sign in</span><b>→</b></button>
         </form>
-        <section id="auth-verification" class="auth-verification" hidden aria-labelledby="auth-heading">
-          <div class="auth-verification-icon">✉</div>
-          <p class="auth-verification-copy">We sent a 6-digit verification code to <strong id="auth-verification-email"></strong>.</p>
-          <form id="auth-verification-form">
-            <label for="auth-verification-code">Verification code</label>
-            <input id="auth-verification-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
-            <button class="primary-btn auth-submit" id="auth-verify-submit" type="submit">Verify email <b>→</b></button>
-          </form>
-          <button type="button" class="auth-resend" id="auth-resend-code">Resend code</button>
-          <button type="button" class="auth-back" id="auth-back-to-signup">Back to sign up</button>
-        </section>
         <div class="auth-feedback" id="auth-error" role="status" aria-live="polite" hidden></div>
         <div class="auth-links"><button type="button" id="auth-switch">Create an account</button><button type="button" id="auth-reset">Forgot password?</button></div>
         <div class="auth-divider"><span></span> A SPACE THAT'S YOURS <span></span></div>
