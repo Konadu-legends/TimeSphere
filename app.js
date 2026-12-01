@@ -78,7 +78,29 @@ function renderProfile(){
   <label class="profile-wide">Interests<input name="interests" maxlength="180" value="${safe(p.interests)}" placeholder="e.g. learning, fitness, reading"></label>
   <label class="profile-wide">About me<textarea name="bio" rows="4" maxlength="500" placeholder="A little about yourself...">${safe(p.bio)}</textarea></label>
   </div><div class="profile-section-title">Account information</div><div class="profile-account-info"><div><small>Email address</small><b>${safe(account.email)}</b></div><div><small>Account created</small><b>${account.created_at?new Date(account.created_at).toLocaleDateString(): '—'}</b></div></div>
-  <div class="profile-actions"><p id="profile-status" class="muted" role="status">Only you can access your personal profile.</p><button class="primary-btn" type="submit">Save profile</button></div></form></section>`;
+  <div class="profile-actions"><p id="profile-status" class="muted" role="status">Only you can access your personal profile.</p><button class="primary-btn" type="submit">Save profile</button></div></form>
+  <div class="profile-security"><div class="profile-section-title">Password & security</div><p class="muted">Choose a new password for your TimeSphere account.</p>
+   <form id="change-password-form" class="change-password-form">
+    <label>New password<div class="password-field"><input name="new_password" type="password" minlength="6" autocomplete="new-password" required placeholder="At least 6 characters"><button type="button" class="password-toggle" data-profile-password-toggle>Show</button></div></label>
+    <label>Confirm new password<div class="password-field"><input name="confirm_password" type="password" minlength="6" autocomplete="new-password" required placeholder="Enter it again"><button type="button" class="password-toggle" data-profile-password-toggle>Show</button></div></label>
+    <div class="profile-actions"><p id="password-status" class="muted" role="status">Use a password you don't use elsewhere.</p><button class="primary-btn" type="submit">Update password</button></div>
+   </form>
+  </div></section>`;
+  document.querySelectorAll('[data-profile-password-toggle]').forEach(button=>button.addEventListener('click',()=>{
+   const input=button.parentElement.querySelector('input'),show=input.type==='password';
+   input.type=show?'text':'password';button.textContent=show?'Hide':'Show';
+   button.setAttribute('aria-label',show?'Hide password':'Show password');
+  }));
+  $('#change-password-form').addEventListener('submit',async e=>{
+   e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button[type="submit"]'),status=$('#password-status');
+   const next=form.elements.new_password.value,confirm=form.elements.confirm_password.value;
+   if(next.length<6){status.textContent='Your password must contain at least 6 characters.';return;}
+   if(next!==confirm){status.textContent='The passwords do not match. Please check both fields.';return;}
+   btn.disabled=true;btn.textContent='Updating…';status.textContent='Updating your password securely…';
+   try{await window.TimeSphereProfile.changePassword(next);form.reset();form.querySelectorAll('input').forEach(input=>input.type='password');form.querySelectorAll('[data-profile-password-toggle]').forEach(button=>button.textContent='Show');status.textContent='Your password has been updated successfully.';toast('Your password has been updated.');}
+   catch(err){status.textContent=err.message||'Could not update your password. Please try again.';}
+   finally{btn.disabled=false;btn.textContent='Update password';}
+  });
   $('#profile-form').addEventListener('submit',async e=>{
    e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button[type="submit"]'),status=$('#profile-status');
    const fd=new FormData(form),ageRaw=String(fd.get('age')||'').trim();
