@@ -269,3 +269,22 @@
 @media(max-width:650px){.change-password-form{grid-template-columns:1fr}.change-password-form .profile-actions{grid-column:auto;align-items:stretch;flex-direction:column}}
 [data-theme="dark"] .change-password-form label{color:#e1e7f4}
 [data-theme="dark"] .change-password-form .password-field input{background:#202c45;border-color:#465575;color:#f6f7ff}
+
+
+/* In-page email verification */
+.auth-verification{margin-top:28px}
+.auth-verification-icon{width:54px;height:54px;border-radius:17px;background:#e9e4ff;color:#624bd1;display:grid;place-items:center;font-size:25px;margin-bottom:18px}
+.auth-verification-copy{font-size:13px;line-height:1.65;color:#53617b;overflow-wrap:anywhere}
+.auth-verification-copy strong{color:#273451}
+.auth-verification form{display:grid;gap:13px;margin-top:22px}
+.auth-verification form label{font-size:12px;font-weight:800;color:#263550}
+.auth-verification form input{width:100%;min-height:58px;padding:12px;border:1.5px solid #d5dbea;border-radius:12px;background:#fff;color:#17243b;text-align:center;font-size:25px;font-weight:850;letter-spacing:10px}
+.auth-verification form input:focus{outline:none;border-color:#7059e2;box-shadow:0 0 0 4px #8068ee24}
+.auth-verification .auth-submit{width:100%}
+.auth-resend,.auth-back{display:block;margin:14px auto 0;border:0;background:transparent;color:#604bd0;font-size:12px;font-weight:800;cursor:pointer;padding:7px}
+.auth-resend:disabled{opacity:.5;cursor:wait}
+[data-theme="dark"] .auth-verification-copy,[data-theme="dark"] .auth-verification form label{color:#c0c9dc}
+[data-theme="dark"] .auth-verification-copy strong{color:#fff}
+[data-theme="dark"] .auth-verification-icon{background:#302b50;color:#c2b5ff}
+[data-theme="dark"] .auth-verification form input{background:#202c45;border-color:#465575;color:#f6f7ff}
+[data-theme="dark"] .auth-resend,[data-theme="dark"] .auth-back{color:#c4b8ff}
