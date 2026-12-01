@@ -7,7 +7,52 @@
 <title>TimeSphere — Your Life, Your Time</title>
 </head>
 <body>
-<section id="auth-screen" class="auth-screen"><div class="auth-card"><div class="auth-brand">◷ <span>Time<span>Sphere</span></span></div><div class="eyebrow">YOUR LIFE, IN RHYTHM</div><h1 id="auth-heading">Welcome back</h1><p id="auth-description">Sign in to access your personal TimeSphere.</p><form id="auth-form"><label id="auth-name-wrap" hidden>Full name<input id="auth-name" autocomplete="name" maxlength="80" placeholder="Your name"></label><div id="auth-extra-fields" class="auth-extra-fields" hidden><label>Age<input id="auth-age" type="number" min="13" max="120" inputmode="numeric" placeholder="Your age"></label><label>Country<input id="auth-country" maxlength="80" autocomplete="country-name" placeholder="Your country"></label><label>Phone number <span class="optional-label">Optional</span><input id="auth-phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+233 ..."></label><label>What best describes you? <span class="optional-label">Optional</span><select id="auth-occupation"><option value="">Choose one</option><option>Student</option><option>Working professional</option><option>Business owner</option><option>Freelancer</option><option>Other</option></select></label></div><label>Email address<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label><button class="primary-btn auth-submit" id="auth-submit" type="submit">Sign in</button></form><div class="auth-feedback" id="auth-error" role="status" aria-live="polite" hidden></div><div class="auth-links"><button type="button" id="auth-switch">Create an account</button><button type="button" id="auth-reset">Forgot password?</button></div><small class="auth-note">Your entries are stored privately in your account.</small></div></section>
+<section id="auth-screen" class="auth-screen">
+  <div class="auth-layout">
+    <aside class="auth-story">
+      <div class="auth-story-top">
+        <div class="auth-brand"><span class="auth-brand-mark">◷</span><span>Time<span>Sphere</span></span></div>
+        <span class="auth-private"><i></i> YOUR PERSONAL SPACE</span>
+      </div>
+      <div class="auth-story-copy">
+        <div class="auth-kicker">A LITTLE MORE SPACE FOR LIFE</div>
+        <h2>Make every moment<br><em>mean something.</em></h2>
+        <p>Bring your plans, people and favourite memories together. A calmer way to make time for what matters.</p>
+        <div class="auth-benefits">
+          <div><span>01</span><section><b>Your days, in focus</b><small>Plan ahead without feeling overwhelmed.</small></section></div>
+          <div><span>02</span><section><b>Memories worth keeping</b><small>Give the moments that matter a home.</small></section></div>
+          <div><span>03</span><section><b>Everything in one place</b><small>Events, reminders and meetings, together.</small></section></div>
+        </div>
+      </div>
+      <div class="auth-orbit" aria-hidden="true"><div class="orbit-ring orbit-ring-one"></div><div class="orbit-ring orbit-ring-two"></div><div class="orbit-core">◷</div><span class="orbit-dot"></span></div>
+      <div class="auth-story-footer"><span>YOUR LIFE, IN RHYTHM</span><span>MAKE TIME COUNT · 2026</span></div>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-mobile-brand"><span class="auth-brand-mark">◷</span> Time<span>Sphere</span></div>
+      <div class="auth-card">
+        <div class="auth-card-top"><span class="auth-step">WELCOME TO TIMESP﻿HERE</span><span class="auth-lock">⌑ &nbsp;PRIVATE & SECURE</span></div>
+        <div class="auth-heading-wrap"><div class="auth-heading-icon">✦</div><div class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h1 id="auth-heading">Welcome back</h1><p id="auth-description">Sign in and pick up right where you left off.</p></div>
+        <form id="auth-form">
+          <label id="auth-name-wrap" hidden>Your name<input id="auth-name" autocomplete="name" maxlength="80" placeholder="How should we call you?"></label>
+          <div id="auth-extra-fields" class="auth-extra-fields" hidden>
+            <label>Age<input id="auth-age" type="number" min="13" max="120" inputmode="numeric" placeholder="Your age"></label>
+            <label>Country<input id="auth-country" maxlength="80" autocomplete="country-name" placeholder="Where are you based?"></label>
+            <label>Phone number <span class="optional-label">OPTIONAL</span><input id="auth-phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+233 ..."></label>
+            <label>What best describes you? <span class="optional-label">OPTIONAL</span><select id="auth-occupation"><option value="">Choose one</option><option>Student</option><option>Working professional</option><option>Business owner</option><option>Freelancer</option><option>Other</option></select></label>
+          </div>
+          <label>Email address<input id="auth-email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+          <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Enter your password"></label>
+          <button class="primary-btn auth-submit" id="auth-submit" type="submit"><span>Sign in</span><b>→</b></button>
+        </form>
+        <div class="auth-feedback" id="auth-error" role="status" aria-live="polite" hidden></div>
+        <div class="auth-links"><button type="button" id="auth-switch">Create an account</button><button type="button" id="auth-reset">Forgot password?</button></div>
+        <div class="auth-divider"><span></span> A SPACE THAT'S YOURS <span></span></div>
+        <p class="auth-note"><span>⌑</span> Your personal information is kept private and secure.</p>
+      </div>
+      <p class="auth-legal">By continuing, you're making a little more room for what matters.</p>
+    </main>
+  </div>
+</section>
 <div class="app-shell" id="timesphere-app" hidden>
 <aside class="sidebar" id="sidebar">
   <a class="brand" href="#"><span class="brand-mark">◷</span><span>Time<span class="brand-accent">Sphere</span><small>YOUR LIFE, IN RHYTHM</small></span></a>
