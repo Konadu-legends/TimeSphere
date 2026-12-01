@@ -205,3 +205,11 @@
 [data-theme="dark"] .auth-divider span{background:#3a4762}
 [data-theme="dark"] .auth-note,[data-theme="dark"] .auth-legal{color:#aebbd0}
 [data-theme="dark"] .auth-heading-icon{background:linear-gradient(145deg,#40366c,#302951);color:#d4caff}
+
+
+/* Accessible password reveal controls */
+.password-field{position:relative;display:flex;align-items:center;width:100%}
+.auth-card .password-field input{width:100%;padding-right:76px}
+.password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;border-radius:8px;padding:7px 10px;background:#eeeaff;color:#5945c4;font-size:11px;font-weight:850;cursor:pointer}
+.password-toggle:hover{background:#e2dcff}
+[data-theme="dark"] .password-toggle{background:#34305a;color:#d7ceff}
