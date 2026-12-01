@@ -52,8 +52,11 @@
     if (raw.includes('password should be') || raw.includes('password')) {
       return 'Please check your password. It must meet the password requirements and contain at least 6 characters.';
     }
-    if (raw.includes('email')) {
-      return 'Please check that you entered a valid email address.';
+    if (raw.includes('email rate limit') || raw.includes('rate limit exceeded')) {
+      return 'Too many signup emails have been requested. Please wait a little while before trying again.';
+    }
+    if (raw.includes('email_address_invalid') || raw.includes('invalid email') || raw.includes('email address is invalid')) {
+      return 'Supabase rejected this email address. The format looks correct, so the email authentication settings may need checking.';
     }
     if (raw.includes('network') || raw.includes('fetch')) {
       return 'We couldn’t reach TimeSphere right now. Check your internet connection and try again.';
@@ -251,8 +254,13 @@
     submit.disabled = true;
     submit.textContent = mode === 'signup' ? 'Creating account…' : 'Signing in…';
     message('');
-    const email = $('#auth-email').value.trim();
+    const email = $('#auth-email').value.trim().toLowerCase();
     const password = $('#auth-password').value;
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      submit.disabled = false;
+      submit.textContent = mode === 'signup' ? 'Create account' : 'Sign in';
+      return message('Enter a complete email address, such as name@gmail.com.', true);
+    }
     if (mode === 'signup' && password !== $('#auth-confirm-password').value) {
       submit.disabled = false;
       submit.textContent = 'Create account';
