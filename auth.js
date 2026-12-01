@@ -182,7 +182,7 @@
       }
     } catch (error) {
       console.error('TimeSphere account setup failed:', error);
-      showAuth('Could not load your account data. Check the user_data table and its security policies, then try again.');
+      showAuth('We couldn’t load your account just now. Please check your connection and try again in a moment. Your information is still safe.');
     }
   }
 
