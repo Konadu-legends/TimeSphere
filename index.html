@@ -41,7 +41,8 @@
             <label>What best describes you? <span class="optional-label">OPTIONAL</span><select id="auth-occupation"><option value="">Choose one</option><option>Student</option><option>Working professional</option><option>Business owner</option><option>Freelancer</option><option>Other</option></select></label>
           </div>
           <label>Email address<input id="auth-email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
-          <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Enter your password"></label>
+          <label>Password<div class="password-field"><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Enter your password"><button type="button" class="password-toggle" data-password-toggle="auth-password" aria-label="Show password">Show</button></div></label>
+          <label id="auth-confirm-wrap" hidden>Confirm password<div class="password-field"><input id="auth-confirm-password" type="password" autocomplete="new-password" minlength="6" placeholder="Enter your password again"><button type="button" class="password-toggle" data-password-toggle="auth-confirm-password" aria-label="Show password">Show</button></div></label>
           <button class="primary-btn auth-submit" id="auth-submit" type="submit"><span>Sign in</span><b>→</b></button>
         </form>
         <div class="auth-feedback" id="auth-error" role="status" aria-live="polite" hidden></div>
