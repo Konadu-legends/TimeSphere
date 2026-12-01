@@ -42,3 +42,20 @@
 .profile-account-info small,.profile-account-info b{display:block}.profile-account-info small{color:var(--muted);font-size:10px}.profile-account-info b{font-size:12px;overflow-wrap:anywhere}
 .profile-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}.profile-actions p{font-size:11px}
 @media(max-width:650px){.profile-fields{grid-template-columns:1fr}.profile-wide{grid-column:auto}.profile-panel{padding:16px}.profile-account-info{grid-template-columns:1fr}.profile-actions{align-items:stretch;flex-direction:column}.profile-actions .primary-btn{width:100%}}
+
+/* Friendly, accessible account feedback */
+.auth-feedback{display:flex;align-items:flex-start;gap:11px;margin:16px 0 2px;padding:13px 14px;border:1px solid;border-radius:12px;font-size:12px;line-height:1.5;animation:authFeedbackIn .22s ease-out;box-shadow:0 5px 16px rgba(20,30,55,.045)}
+.auth-feedback[hidden]{display:none}
+.auth-feedback.is-error{background:#fff2f1;border-color:#f3cfcb;color:#963b35}
+.auth-feedback.is-success{background:#edfaf3;border-color:#c8ead6;color:#206b47}
+.auth-feedback-icon{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:1px}
+.is-error .auth-feedback-icon{background:#f9d9d5;color:#963b35}
+.is-success .auth-feedback-icon{background:#d5f1e0;color:#206b47}
+.auth-feedback-copy{flex:1;min-width:0}
+.auth-feedback-close{border:0;background:transparent;color:inherit;opacity:.7;font-size:20px;line-height:1;padding:0 2px;cursor:pointer}
+.auth-feedback-close:hover{opacity:1}
+@keyframes authFeedbackIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+[data-theme="dark"] .auth-feedback.is-error{background:#351f25;border-color:#704047;color:#ffc4bc}
+[data-theme="dark"] .auth-feedback.is-success{background:#183329;border-color:#315e49;color:#b8f0ce}
+[data-theme="dark"] .is-error .auth-feedback-icon{background:#62343a;color:#ffd0c9}
+[data-theme="dark"] .is-success .auth-feedback-icon{background:#28553f;color:#c9f7d9}
