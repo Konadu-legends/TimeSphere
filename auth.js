@@ -11,6 +11,7 @@
   const errorBox = $('#auth-error');
   const submit = $('#auth-submit');
   let mode = 'signin';
+  let pendingVerificationEmail = ''; 
   let appLoaded = false;
   let activeUserId = null;
   let saveTimer = null;
@@ -43,7 +44,7 @@
       return 'Those sign-in details don’t match an account. Check your email and password, or use “Forgot password?” to reset it.';
     }
     if (raw.includes('email not confirmed')) {
-      return 'Your email address hasn’t been confirmed yet. Open the confirmation link in your inbox, then try signing in again.';
+      return 'Your email address still needs verification. Choose resend code on the verification screen or create the account again.';
     }
     if (raw.includes('user already registered') || raw.includes('already been registered')) {
       return 'An account may already exist with this email. Try signing in, or reset your password if you can’t remember it.';
@@ -77,6 +78,9 @@
     submit.textContent = signup ? 'Create account' : 'Sign in';
     $('#auth-switch').textContent = signup ? 'I already have an account' : 'Create an account';
     $('#auth-reset').hidden = signup;
+    $('#auth-form').hidden = false;
+    $('#auth-verification').hidden = true;
+    $('#auth-switch').hidden = false;
     message('');
   }
 
@@ -269,14 +273,23 @@
         };
         const { data, error } = await client.auth.signUp({
           email, password,
-          options: {
-            data: profile,
-            emailRedirectTo: window.location.origin
-          }
+          options: { data: profile }
         });
         if (error) throw error;
-        if (data.session && data.user) await enterApp(data.user);
-        else message('Your account was created. Check your inbox and spam folder for the confirmation email. If no email arrives, the email service needs to be checked in the TimeSphere authentication settings.');
+        if (data.session && data.user) {
+          await enterApp(data.user);
+        } else {
+          pendingVerificationEmail = email;
+          $('#auth-form').hidden = true;
+          $('#auth-switch').hidden = true;
+          $('#auth-reset').hidden = true;
+          $('#auth-verification').hidden = false;
+          $('#auth-verification-email').textContent = email;
+          $('#auth-heading').textContent = 'Check your email';
+          $('#auth-description').textContent = 'Enter the 6-digit code sent to your inbox. You can stay right here.';
+          $('#auth-verification-code').focus();
+          message('Your account is almost ready. Enter the code sent to your email to verify it.');
+        }
       } else {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -290,6 +303,54 @@
     }
   });
 
+  $('#auth-verification-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const code = $('#auth-verification-code').value.trim();
+    const button = $('#auth-verify-submit');
+    if (!/^\\d{6}$/.test(code)) return message('Enter the 6-digit code from your email.', true);
+    button.disabled = true;
+    button.textContent = 'Verifying…';
+    try {
+      const { data, error } = await client.auth.verifyOtp({
+        email: pendingVerificationEmail,
+        token: code,
+        type: 'signup'
+      });
+      if (error) throw error;
+      if (!data.user) throw new Error('Verification could not be completed. Please try again.');
+      pendingVerificationEmail = '';
+      $('#auth-verification').hidden = true;
+      await enterApp(data.user);
+    } catch (error) {
+      message(String(error?.message || '').toLowerCase().includes('expired')
+        ? 'That code has expired. Request a new code and try again.'
+        : 'That code could not be verified. Check it and try again, or request a new one.', true);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Verify email';
+    }
+  });
+  $('#auth-resend-code').addEventListener('click', async () => {
+    if (!pendingVerificationEmail) return;
+    const button = $('#auth-resend-code');
+    button.disabled = true;
+    try {
+      const { error } = await client.auth.resend({ type: 'signup', email: pendingVerificationEmail });
+      if (error) throw error;
+      message('A new verification code has been requested. Check your inbox and spam folder.');
+    } catch (error) {
+      message('We couldn’t resend the code just now. Please wait a moment and try again.', true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $('#auth-back-to-signup').addEventListener('click', () => {
+    pendingVerificationEmail = '';
+    $('#auth-verification').hidden = true;
+    $('#auth-form').hidden = false;
+    $('#auth-switch').hidden = false;
+    setMode('signup');
+  });
   $('#auth-switch').addEventListener('click', () => setMode(mode === 'signin' ? 'signup' : 'signin'));
   document.querySelectorAll('[data-password-toggle]').forEach(button => {
     button.addEventListener('click', () => {
