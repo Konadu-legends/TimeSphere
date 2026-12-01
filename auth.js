@@ -69,6 +69,8 @@
       : 'Sign in to access your personal TimeSphere.';
     $('#auth-name-wrap').hidden = !signup;
     $('#auth-extra-fields').hidden = !signup;
+    $('#auth-confirm-wrap').hidden = !signup;
+    $('#auth-confirm-password').required = signup;
     $('#auth-age').required = signup;
     $('#auth-name').required = signup;
     $('#auth-password').autocomplete = signup ? 'new-password' : 'current-password';
@@ -156,6 +158,11 @@
       if (error) throw error;
       addAccountControls(data.user);
       return data.user;
+    },
+    async changePassword(password) {
+      const { data, error } = await client.auth.updateUser({ password });
+      if (error) throw error;
+      return data.user;
     }
   };
 
@@ -226,7 +233,12 @@
       }
     } catch (error) {
       console.error('TimeSphere account setup failed:', error);
-      showAuth('We couldn’t load your account just now. Please check your connection and try again in a moment. Your information is still safe.');
+      const detail = String(error?.message || '').toLowerCase();
+      if (detail.includes('row-level security') || detail.includes('permission denied') || detail.includes('not allowed')) {
+        showAuth('Your password was accepted, but TimeSphere could not access your private cloud data. The user_data table permissions need a small fix.');
+      } else {
+        showAuth('Your sign-in was received, but TimeSphere could not finish loading your account data. Please try again. If it continues, the cloud database connection needs checking.');
+      }
     }
   }
 
@@ -237,6 +249,11 @@
     message('');
     const email = $('#auth-email').value.trim();
     const password = $('#auth-password').value;
+    if (mode === 'signup' && password !== $('#auth-confirm-password').value) {
+      submit.disabled = false;
+      submit.textContent = 'Create account';
+      return message('Your passwords do not match. Please check both fields and try again.', true);
+    }
     try {
       if (mode === 'signup') {
         const fullName = $('#auth-name').value.trim();
@@ -259,7 +276,7 @@
         });
         if (error) throw error;
         if (data.session && data.user) await enterApp(data.user);
-        else message('Account created. Check your email for the confirmation link, then return here to sign in.');
+        else message('Your account was created. Check your inbox and spam folder for the confirmation email. If no email arrives, the email service needs to be checked in the TimeSphere authentication settings.');
       } else {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -274,6 +291,15 @@
   });
 
   $('#auth-switch').addEventListener('click', () => setMode(mode === 'signin' ? 'signup' : 'signin'));
+  document.querySelectorAll('[data-password-toggle]').forEach(button => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.passwordToggle);
+      const reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      button.textContent = reveal ? 'Hide' : 'Show';
+      button.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+    });
+  });
   $('#auth-reset').addEventListener('click', async () => {
     const email = $('#auth-email').value.trim();
     if (!email) return message('Enter the email address linked to your account first, then choose Forgot password? again.', true);
