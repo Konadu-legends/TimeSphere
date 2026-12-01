@@ -153,11 +153,13 @@ document.addEventListener('click',e=>{
  const date=e.target.closest('[data-date]');if(date){$('#item-date').value=date.dataset.date;openModal('event');$('#item-date').value=date.dataset.date;}
 });
 $('#new-event').onclick=()=>openModal('event');$('#close-modal').onclick=closeModal;$('#cancel-modal').onclick=closeModal;$('#event-form').onsubmit=saveForm;$('#delete-item').onclick=deleteCurrent;$('#modal-backdrop').onclick=e=>{if(e.target.id==='modal-backdrop')closeModal();};
-$('#theme-toggle').onclick=()=>{let t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('timesphere-theme',t);$('#theme-icon').textContent=t==='dark'?'☀':'☾';};
+function setAppearance(theme){document.documentElement.dataset.theme=theme;localStorage.setItem('timesphere-theme',theme);const icon=theme==='dark'?'☀':'☾',label=theme==='dark'?'Switch to light':'Switch to dark';if($('#theme-icon'))$('#theme-icon').textContent=icon;if($('#theme-toggle'))$('#theme-toggle').lastChild.textContent=' '+label;if($('#auth-theme-icon'))$('#auth-theme-icon').textContent=icon;if($('#auth-theme-label'))$('#auth-theme-label').textContent=theme==='dark'?'Light appearance':'Dark appearance';}
+$('#theme-toggle').onclick=()=>setAppearance(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('#auth-theme-toggle').onclick=()=>setAppearance(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $('#menu-btn').onclick=()=>$('#sidebar').classList.toggle('open');
 $('#notify-btn').onclick=async()=>{if(!('Notification'in window)){toast('Notifications are not supported in this browser.');return;}let p=await Notification.requestPermission();toast(p==='granted'?'Notifications enabled. Keep TimeSphere open for reminders.':'Notification permission was not granted.');};
 document.querySelectorAll('[data-create]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.create)));
-const savedTheme=localStorage.getItem('timesphere-theme')||'light';document.documentElement.dataset.theme=savedTheme;$('#theme-icon').textContent=savedTheme==='dark'?'☀':'☾';
+const savedTheme=localStorage.getItem('timesphere-theme')||'dark';setAppearance(savedTheme);
 $('#today-chip').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date();items.filter(x=>x.notify&&x.date===today()&&x.time).forEach(x=>{let at=new Date(x.date+'T'+x.time);let key='ts-notified-'+x.id+'-'+x.date;if(Math.abs(now-at)<30000&&!sessionStorage.getItem(key)){new Notification('TimeSphere reminder',{body:x.title});sessionStorage.setItem(key,'1');}});}
 remindersTimer=setInterval(checkReminders,15000);if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
