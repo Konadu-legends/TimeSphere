@@ -251,3 +251,21 @@
 [data-theme="dark"] .account-menu-action{color:#e5eafb}
 [data-theme="dark"] .account-menu-action:hover{background:#2b3555}
 [data-theme="dark"] .account-dropdown-divider,[data-theme="dark"] .account-signout-confirm{border-color:#394866}
+
+/* Accessible password visibility controls */
+.password-field{position:relative;display:flex;align-items:center;width:100%}
+.auth-card .password-field input{width:100%;padding-right:76px}
+.password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:0;border-radius:8px;padding:7px 10px;background:#eeeaff;color:#5945c4;font-size:11px;font-weight:850;cursor:pointer}
+.password-toggle:hover{background:#e2dcff}
+[data-theme="dark"] .password-toggle{background:#34305a;color:#d7ceff}
+/* Profile password and security panel */
+.profile-security{border-top:1px solid var(--line,#e7eaf2);margin-top:25px;padding-top:22px}
+.profile-security>p{font-size:12px;margin:7px 0 16px}
+.change-password-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.change-password-form label{display:grid;gap:8px;font-size:12px;font-weight:750;color:var(--text,#263550)}
+.change-password-form .password-field input{width:100%;min-width:0;padding:12px 76px 12px 13px;border:1px solid var(--line,#dce1ec);border-radius:11px;background:var(--panel,#fff);color:var(--text,#17243b);font:inherit}
+.change-password-form .profile-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.change-password-form .profile-actions p{font-size:11px}
+@media(max-width:650px){.change-password-form{grid-template-columns:1fr}.change-password-form .profile-actions{grid-column:auto;align-items:stretch;flex-direction:column}}
+[data-theme="dark"] .change-password-form label{color:#e1e7f4}
+[data-theme="dark"] .change-password-form .password-field input{background:#202c45;border-color:#465575;color:#f6f7ff}
