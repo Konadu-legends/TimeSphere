@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><meta name="description" content="TimeSphere — your life, your time, your story.">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+<title>TimeSphere — Your Life, Your Time</title>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#"><span class="brand-mark">◷</span><span>Time<span class="brand-accent">Sphere</span><small>YOUR LIFE, IN RHYTHM</small></span></a>
+  <div class="side-label">WORKSPACE</div>
+  <nav id="navigation">
+    <button class="nav-item active" data-view="dashboard"><span>▦</span> Overview</button>
+    <button class="nav-item" data-view="calendar"><span>▦</span> Calendar</button>
+    <button class="nav-item" data-view="reminders"><span>◷</span> Reminders <i id="reminder-count">0</i></button>
+    <button class="nav-item" data-view="memories"><span>▤</span> Memory vault</button>
+    <button class="nav-item" data-view="meetings"><span>◉</span> Meetings</button>
+    <button class="nav-item" data-view="timetable"><span>▥</span> Timetable</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="focus-card"><span class="pulse"></span><div><b>Make time count</b><small>One day at a time.</small></div></div>
+    <button class="nav-item" id="theme-toggle"><span id="theme-icon">☾</span> Switch appearance</button>
+    <div class="profile"><div class="avatar">T</div><div><b>My TimeSphere</b><small>Personal space</small></div><span class="more">•••</span></div>
+  </div>
+</aside>
+<main class="main">
+<header class="topbar">
+ <button class="mobile-menu" id="menu-btn">☰</button><div class="breadcrumb">Workspace <span>/</span> <b id="page-name">Overview</b></div>
+ <div class="top-actions"><div class="today-chip" id="today-chip"></div><button class="icon-btn" id="notify-btn" title="Enable notifications">♧</button><button class="primary-btn" id="new-event">＋ <span>New event</span></button></div>
+</header>
+<section class="content" id="content">
+ <div class="welcome-row"><div><div class="eyebrow" id="date-greeting">YOUR DAY, WELL SPENT</div><h1 id="greeting">Good day. <span>Let's make it count.</span></h1><p class="muted">A little structure creates room for a lot of life.</p></div><div class="welcome-actions"><button class="secondary-btn" id="jump-today">Today ↗</button></div></div>
+ <div class="stats-grid" id="stats"></div>
+ <div class="dashboard-grid">
+  <section class="panel agenda-panel"><div class="panel-head"><div><div class="eyebrow">YOUR TIMELINE</div><h2>Coming up</h2></div><button class="text-btn" data-goto="calendar">Full calendar ↗</button></div><div id="agenda-list" class="agenda-list"></div></section>
+  <section class="panel mini-calendar"><div class="panel-head"><div><div class="eyebrow">AT A GLANCE</div><h2 id="mini-month">Calendar</h2></div><div class="arrows"><button id="mini-prev">‹</button><button id="mini-next">›</button></div></div><div id="mini-grid" class="mini-grid"></div><div class="legend"><span><i></i> Events</span><span><i class="memory-dot"></i> Memories</span></div></section>
+ </div>
+ <section class="panel quick-panel"><div class="panel-head"><div><div class="eyebrow">MAKE IT HAPPEN</div><h2>Quick create</h2></div></div><div class="quick-actions">
+ <button class="quick-card" data-create="event"><span class="quick-icon purple">＋</span><b>Plan an event</b><small>Make room for what matters</small></button>
+ <button class="quick-card" data-create="reminder"><span class="quick-icon orange">◷</span><b>Set a reminder</b><small>Keep important things close</small></button>
+ <button class="quick-card" data-create="memory"><span class="quick-icon green">✧</span><b>Save a memory</b><small>Keep a moment forever</small></button>
+ <button class="quick-card" data-create="meeting"><span class="quick-icon blue">◉</span><b>Schedule a meeting</b><small>Bring people together</small></button>
+ </div></section>
+</section>
+</main>
+</div>
+<div class="modal-backdrop" id="modal-backdrop"><section class="modal" role="dialog" aria-modal="true"><div class="modal-head"><div><div class="eyebrow">MAKE IT COUNT</div><h2 id="modal-title">Create an event</h2></div><button class="icon-btn" id="close-modal">✕</button></div>
+<form id="event-form"><input type="hidden" id="item-id"><div class="form-grid">
+<label class="wide">Title<input id="item-title" required maxlength="90" placeholder="What do you have planned?"></label>
+<label>Type<select id="item-type"><option value="event">Event</option><option value="reminder">Reminder</option><option value="memory">Memory</option><option value="meeting">Meeting</option><option value="task">Task</option></select></label>
+<label>Category<select id="item-category"><option>Personal</option><option>Work</option><option>Study</option><option>Health</option><option>Family</option><option>Social</option><option>Other</option></select></label>
+<label>Date<input id="item-date" type="date" required></label><label>Time<input id="item-time" type="time" value="09:00"></label>
+<label>End time<input id="item-end" type="time"></label><label>Repeat<select id="item-repeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+<label class="wide">Location / link<input id="item-location" placeholder="Where is it happening?"></label>
+<label class="wide">People / participants<input id="item-people" placeholder="Names, separated by commas"></label>
+<label class="wide">Notes / agenda<textarea id="item-notes" rows="3" placeholder="Add details, agenda, or a note to your future self..."></textarea></label>
+<label class="wide check-label"><input id="item-notify" type="checkbox" checked> Remind me at the scheduled time</label>
+</div><div class="modal-foot"><button type="button" class="secondary-btn" id="delete-item" hidden>Delete</button><span></span><button type="button" class="secondary-btn" id="cancel-modal">Cancel</button><button class="primary-btn" type="submit">Save to TimeSphere</button></div></form>
+</section></div>
+<div class="toast" id="toast"></div>
+<script src="linked-list.js"></script><script src="app.js"></script>
+</body></html>
