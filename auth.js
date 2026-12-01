@@ -279,22 +279,17 @@
         };
         const { data, error } = await client.auth.signUp({
           email, password,
-          options: { data: profile }
+          options: {
+            data: profile,
+            emailRedirectTo: window.location.origin
+          }
         });
         if (error) throw error;
         if (data.session && data.user) {
           await enterApp(data.user);
         } else {
-          pendingVerificationEmail = email;
-          $('#auth-form').hidden = true;
-          $('#auth-switch').hidden = true;
-          $('#auth-reset').hidden = true;
-          $('#auth-verification').hidden = false;
-          $('#auth-verification-email').textContent = email;
-          $('#auth-heading').textContent = 'Check your email';
-          $('#auth-description').textContent = 'Enter the 6-digit code sent to your inbox. You can stay right here.';
-          $('#auth-verification-code').focus();
-          message('Your account is almost ready. Enter the code sent to your email to verify it.');
+          setMode('signin');
+          message('We sent a confirmation link to your email. Open it to verify your account, then return here to sign in.');
         }
       } else {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
