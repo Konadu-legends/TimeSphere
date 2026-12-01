@@ -3,7 +3,7 @@
 (() => {
   const SUPABASE_URL = 'https://ccowrdxuthrbspczdllk.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_q0hh0nkeuESUlJLcqXTL1A_YJbhckSX';
-  const AUTH_REDIRECT_URL = 'https://timesphere-real.vercel.app/';
+  const AUTH_REDIRECT_URL = 'https://timesphere-rust.vercel.app/';
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const $ = (selector) => document.querySelector(selector);
   const authScreen = $('#auth-screen');
