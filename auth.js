@@ -14,6 +14,7 @@
   let mode = 'signin';
   let pendingVerificationEmail = ''; 
   let appLoaded = false;
+  let appLoadedForUserId = null;
   let activeUserId = null;
   let saveTimer = null;
   let saveQueue = Promise.resolve();
@@ -179,19 +180,14 @@
 
   async function loadUserData(user) {
     activeUserId = user.id;
-    const localItems = JSON.parse(localStorage.getItem('timesphere-items-v1') || '[]');
-    if (localItems.length && !localStorage.getItem('timesphere-guest-backup-v1')) {
-      localStorage.setItem('timesphere-guest-backup-v1', JSON.stringify(localItems));
-    }
+    // Never import a shared device cache into a different account.
+    // The cloud row for this authenticated user is the source of truth.
     localStorage.removeItem('timesphere-items-v1');
     const { data, error } = await client.from('user_data')
       .select('data').eq('user_id', user.id).maybeSingle();
     if (error) throw error;
     const saved = data?.data;
-    let items = Array.isArray(saved) ? saved : (Array.isArray(saved?.items) ? saved.items : []);
-    if (!data && localItems.length && window.confirm('TimeSphere found entries saved on this device. Would you like to import them into this account?')) {
-      items = localItems;
-    }
+    const items = Array.isArray(saved) ? saved : (Array.isArray(saved?.items) ? saved.items : []);
     localStorage.setItem('timesphere-items-v1', JSON.stringify(items));
     if (!data) {
       const { error: insertError } = await client.from('user_data')
@@ -226,12 +222,18 @@
     try {
       message('');
       await loadUserData(user);
+      // app.js keeps an in-memory list; reload it whenever the signed-in user changes.
+      if (appLoaded && appLoadedForUserId !== user.id) {
+        window.location.reload();
+        return;
+      }
       addAccountControls(user);
       installCloudSave();
       authScreen.hidden = true;
       appShell.hidden = false;
       if (!appLoaded) {
         appLoaded = true;
+        appLoadedForUserId = user.id;
         const script = document.createElement('script');
         script.src = 'app.js';
         script.onerror = () => {
@@ -373,6 +375,7 @@
   client.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT') {
       activeUserId = null;
+      appLoadedForUserId = null;
       localStorage.removeItem('timesphere-items-v1');
       showAuth();
     }
