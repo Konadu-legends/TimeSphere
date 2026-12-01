@@ -3,6 +3,7 @@
 (() => {
   const SUPABASE_URL = 'https://ccowrdxuthrbspczdllk.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_q0hh0nkeuESUlJLcqXTL1A_YJbhckSX';
+  const AUTH_REDIRECT_URL = 'https://timesphere-real.vercel.app/';
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const $ = (selector) => document.querySelector(selector);
   const authScreen = $('#auth-screen');
@@ -281,7 +282,7 @@
           email, password,
           options: {
             data: profile,
-            emailRedirectTo: window.location.origin
+            emailRedirectTo: AUTH_REDIRECT_URL
           }
         });
         if (error) throw error;
@@ -365,7 +366,7 @@
   $('#auth-reset').addEventListener('click', async () => {
     const email = $('#auth-email').value.trim();
     if (!email) return message('Enter the email address linked to your account first, then choose Forgot password? again.', true);
-    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: AUTH_REDIRECT_URL });
     message(error ? friendlyAuthError(error) : 'If an account exists for that email, a password reset link has been sent. Check your inbox for the next step.', !!error);
   });
 
