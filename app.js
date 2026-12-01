@@ -59,8 +59,41 @@ function renderTimetable(){
  $('#content').innerHTML=heading('Your timetable','BUILD A RHYTHM THAT WORKS')+`<div class="panel"><p class="muted">Weekly routines and recurring plans appear here. Set Repeat to Weekly when creating an entry.</p>${arr.length?arr.map(card).join(''):'<div class="empty">No recurring routines yet. Add a plan and set it to repeat weekly.</div>'}</div>`;
  $('#view-add').onclick=()=>openModal('task');
 }
+
+function renderProfile(){
+ const user=window.TimeSphereProfile?.get;
+ if(!user){$('#content').innerHTML='<div class="empty">Profile tools are unavailable. Refresh and try again.</div>';return;}
+ user().then(account=>{
+  const p=account.user_metadata||{};
+  const safe=v=>escape(v||'');
+  $('#content').innerHTML=`<div class="view-heading"><div><div class="eyebrow">YOUR PERSONAL SPACE</div><h1>My Profile</h1><p class="muted">Manage the information connected to your TimeSphere account.</p></div><span class="tag">PRIVATE PROFILE</span></div>
+  <section class="panel profile-panel"><div class="profile-intro"><div class="profile-large-avatar">${safe((p.full_name||account.email||'T').charAt(0).toUpperCase())}</div><div><h2>${safe(p.full_name||'Your profile')}</h2><p class="muted">${safe(account.email)}</p></div></div>
+  <form id="profile-form" class="profile-form"><div class="profile-section-title">Basic information</div><div class="profile-fields">
+  <label>Full name<input name="full_name" required maxlength="80" value="${safe(p.full_name)}"></label>
+  <label>Age<input name="age" type="number" min="13" max="120" value="${safe(p.age?String(p.age):'')}" placeholder="Your age"></label>
+  <label>Country<input name="country" maxlength="80" value="${safe(p.country)}" placeholder="Your country"></label>
+  <label>Phone number<input name="phone" type="tel" maxlength="30" value="${safe(p.phone)}" placeholder="Optional"></label>
+  <label>Occupation / role<select name="occupation"><option value="">Choose one</option>${['Student','Working professional','Business owner','Freelancer','Other'].map(x=>`<option ${p.occupation===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label>Time zone<input name="timezone" maxlength="80" value="${safe(p.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone)}" placeholder="Your time zone"></label>
+  <label class="profile-wide">Interests<input name="interests" maxlength="180" value="${safe(p.interests)}" placeholder="e.g. learning, fitness, reading"></label>
+  <label class="profile-wide">About me<textarea name="bio" rows="4" maxlength="500" placeholder="A little about yourself...">${safe(p.bio)}</textarea></label>
+  </div><div class="profile-section-title">Account information</div><div class="profile-account-info"><div><small>Email address</small><b>${safe(account.email)}</b></div><div><small>Account created</small><b>${account.created_at?new Date(account.created_at).toLocaleDateString(): '—'}</b></div></div>
+  <div class="profile-actions"><p id="profile-status" class="muted" role="status">Only you can access your personal profile.</p><button class="primary-btn" type="submit">Save profile</button></div></form></section>`;
+  $('#profile-form').addEventListener('submit',async e=>{
+   e.preventDefault();const form=e.currentTarget,btn=form.querySelector('button[type="submit"]'),status=$('#profile-status');
+   const fd=new FormData(form),ageRaw=String(fd.get('age')||'').trim();
+   if(ageRaw && (!Number.isInteger(Number(ageRaw))||Number(ageRaw)<13||Number(ageRaw)>120)){status.textContent='Please enter a valid age between 13 and 120.';return;}
+   const data={full_name:String(fd.get('full_name')).trim(),age:ageRaw?Number(ageRaw):null,country:String(fd.get('country')).trim(),phone:String(fd.get('phone')).trim(),occupation:String(fd.get('occupation')),timezone:String(fd.get('timezone')).trim(),interests:String(fd.get('interests')).trim(),bio:String(fd.get('bio')).trim()};
+   btn.disabled=true;btn.textContent='Saving…';status.textContent='Saving your profile…';
+   try{await window.TimeSphereProfile.save(data);status.textContent='Profile saved successfully.';toast('Your profile has been updated.');}
+   catch(err){status.textContent=err.message||'Could not save your profile.';}
+   finally{btn.disabled=false;btn.textContent='Save profile';}
+  });
+ }).catch(err=>{$('#content').innerHTML='<div class="empty">Could not load your profile: '+escape(err.message)+'</div>';});
+}
+
 function render(){
- $('#page-name').textContent=({dashboard:'Overview',calendar:'Calendar',reminders:'Reminders',memories:'Memory vault',meetings:'Meetings',timetable:'Timetable',lab:'TimeSphere Lab'}[view]);
+ $('#page-name').textContent=({dashboard:'Overview',calendar:'Calendar',reminders:'Reminders',memories:'Memory vault',meetings:'Meetings',timetable:'Timetable',lab:'TimeSphere Lab',profile:'My Profile'}[view]);
  if(view==='dashboard'){ $('#content').innerHTML=`<div class="welcome-row"><div><div class="eyebrow" id="date-greeting">YOUR DAY, WELL SPENT</div><h1>${new Date().getHours()<12?'Good morning':new Date().getHours()<18?'Good afternoon':'Good evening'}. <span>Let's make it count.</span></h1><p class="muted">A little structure creates room for a lot of life.</p></div><button class="secondary-btn" id="jump-today">Today ↗</button></div><div class="stats-grid" id="stats"></div><div class="dashboard-grid"><section class="panel agenda-panel"><div class="panel-head"><div><div class="eyebrow">YOUR TIMELINE</div><h2>Coming up</h2></div><button class="text-btn" data-goto="calendar">Full calendar ↗</button></div><div id="agenda-list" class="agenda-list"></div></section><section class="panel mini-calendar"><div class="panel-head"><div><div class="eyebrow">AT A GLANCE</div><h2 id="mini-month"></h2></div><div class="arrows"><button id="mini-prev">‹</button><button id="mini-next">›</button></div></div><div id="mini-grid" class="mini-grid"></div><div class="legend"><span><i></i> Events</span></div></section></div><section class="panel quick-panel"><div class="panel-head"><div><div class="eyebrow">MAKE IT HAPPEN</div><h2>Quick create</h2></div></div><div class="quick-actions"><button class="quick-card" data-create="event"><span class="quick-icon purple">＋</span><b>Plan an event</b><small>Make room for what matters</small></button><button class="quick-card" data-create="reminder"><span class="quick-icon orange">◷</span><b>Set a reminder</b><small>Keep important things close</small></button><button class="quick-card" data-create="memory"><span class="quick-icon green">✧</span><b>Save a memory</b><small>Keep a moment forever</small></button><button class="quick-card" data-create="meeting"><span class="quick-icon blue">◉</span><b>Schedule a meeting</b><small>Bring people together</small></button></div></section>`;renderDashboard();
  $('#mini-prev').onclick=()=>{miniMonth.setMonth(miniMonth.getMonth()-1);renderMini()};$('#mini-next').onclick=()=>{miniMonth.setMonth(miniMonth.getMonth()+1);renderMini()};$('#jump-today').onclick=()=>{miniMonth=new Date();renderMini()};}
  else if(view==='calendar')renderCalendar();
@@ -69,6 +102,7 @@ function render(){
  else if(view==='meetings')renderList('meeting','Meetings','MAKE EVERY CONVERSATION COUNT');
  else if(view==='timetable')renderTimetable();
  else if(view==='lab')renderLab();
+ else if(view==='profile')renderProfile();
  $('#reminder-count').textContent=items.filter(x=>x.type==='reminder'&&x.date>=today()).length;
 }
 function renderLab(){
