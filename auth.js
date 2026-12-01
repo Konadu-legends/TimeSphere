@@ -12,7 +12,6 @@
   const errorBox = $('#auth-error');
   const submit = $('#auth-submit');
   let mode = 'signin';
-  let pendingVerificationEmail = ''; 
   let appLoaded = false;
   let appLoadedForUserId = null;
   let activeUserId = null;
@@ -46,7 +45,7 @@
       return 'Those sign-in details don’t match an account. Check your email and password, or use “Forgot password?” to reset it.';
     }
     if (raw.includes('email not confirmed')) {
-      return 'Your email address still needs verification. Choose resend code on the verification screen or create the account again.';
+      return 'Email confirmation is still enabled in Supabase. It needs to be turned off before new accounts can sign in immediately.';
     }
     if (raw.includes('user already registered') || raw.includes('already been registered')) {
       return 'An account may already exist with this email. Try signing in, or reset your password if you can’t remember it.';
@@ -87,7 +86,6 @@
     $('#auth-switch').textContent = signup ? 'I already have an account' : 'Create an account';
     $('#auth-reset').hidden = signup;
     $('#auth-form').hidden = false;
-    $('#auth-verification').hidden = true;
     $('#auth-switch').hidden = false;
     message('');
   }
@@ -292,7 +290,7 @@
           await enterApp(data.user);
         } else {
           setMode('signin');
-          message('We sent a confirmation link to your email. Open it to verify your account, then return here to sign in.');
+          message('Your account was created, but email confirmation is still enabled in Supabase. Turn it off in Authentication settings, then try signing up again.', true);
         }
       } else {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
@@ -307,54 +305,6 @@
     }
   });
 
-  $('#auth-verification-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const code = $('#auth-verification-code').value.trim();
-    const button = $('#auth-verify-submit');
-    if (!/^\d{6}$/.test(code)) return message('Enter the 6-digit code from your email.', true);
-    button.disabled = true;
-    button.textContent = 'Verifying…';
-    try {
-      const { data, error } = await client.auth.verifyOtp({
-        email: pendingVerificationEmail,
-        token: code,
-        type: 'signup'
-      });
-      if (error) throw error;
-      if (!data.user) throw new Error('Verification could not be completed. Please try again.');
-      pendingVerificationEmail = '';
-      $('#auth-verification').hidden = true;
-      await enterApp(data.user);
-    } catch (error) {
-      message(String(error?.message || '').toLowerCase().includes('expired')
-        ? 'That code has expired. Request a new code and try again.'
-        : 'That code could not be verified. Check it and try again, or request a new one.', true);
-    } finally {
-      button.disabled = false;
-      button.textContent = 'Verify email';
-    }
-  });
-  $('#auth-resend-code').addEventListener('click', async () => {
-    if (!pendingVerificationEmail) return;
-    const button = $('#auth-resend-code');
-    button.disabled = true;
-    try {
-      const { error } = await client.auth.resend({ type: 'signup', email: pendingVerificationEmail });
-      if (error) throw error;
-      message('A new verification code has been requested. Check your inbox and spam folder.');
-    } catch (error) {
-      message('We couldn’t resend the code just now. Please wait a moment and try again.', true);
-    } finally {
-      button.disabled = false;
-    }
-  });
-  $('#auth-back-to-signup').addEventListener('click', () => {
-    pendingVerificationEmail = '';
-    $('#auth-verification').hidden = true;
-    $('#auth-form').hidden = false;
-    $('#auth-switch').hidden = false;
-    setMode('signup');
-  });
   $('#auth-switch').addEventListener('click', () => setMode(mode === 'signin' ? 'signup' : 'signin'));
   document.querySelectorAll('[data-password-toggle]').forEach(button => {
     button.addEventListener('click', () => {
