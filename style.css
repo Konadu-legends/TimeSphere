@@ -18,3 +18,7 @@
 .auth-links button{border:0;background:none;color:var(--accent);font-size:11px;font-weight:700;cursor:pointer;padding:4px}
 .auth-error{color:#d45c5c!important;min-height:18px}.auth-note{display:block;text-align:center;color:var(--muted);margin-top:20px}
 [hidden]{display:none!important}
+
+.account-identity{min-width:0;flex:1}.account-identity b,.account-identity small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+.account-signout{border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:7px;padding:7px 8px;font-size:10px;font-weight:700;cursor:pointer}
+.account-signout:hover{border-color:var(--accent);color:var(--accent)}.account-signout:disabled{opacity:.5}
