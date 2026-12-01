@@ -29,6 +29,8 @@
       ? 'Create a private space for your plans and memories.'
       : 'Sign in to access your personal TimeSphere.';
     $('#auth-name-wrap').hidden = !signup;
+    $('#auth-extra-fields').hidden = !signup;
+    $('#auth-age').required = signup;
     $('#auth-name').required = signup;
     $('#auth-password').autocomplete = signup ? 'new-password' : 'current-password';
     submit.textContent = signup ? 'Create account' : 'Sign in';
@@ -63,6 +65,16 @@
       }
     });
   }
+
+  window.TimeSphereProfile = {
+    get() { return client.auth.getUser().then(({ data, error }) => { if (error) throw error; return data.user; }); },
+    async save(profile) {
+      const { data, error } = await client.auth.updateUser({ data: profile });
+      if (error) throw error;
+      addAccountControls(data.user);
+      return data.user;
+    }
+  };
 
   async function loadUserData(user) {
     activeUserId = user.id;
@@ -145,10 +157,20 @@
     try {
       if (mode === 'signup') {
         const fullName = $('#auth-name').value.trim();
+        const age = Number($('#auth-age').value);
+        if (!Number.isInteger(age) || age < 13 || age > 120) throw new Error('Please enter a valid age (13–120).');
+        const profile = {
+          full_name: fullName,
+          age,
+          country: $('#auth-country').value.trim(),
+          phone: $('#auth-phone').value.trim(),
+          occupation: $('#auth-occupation').value,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+        };
         const { data, error } = await client.auth.signUp({
           email, password,
           options: {
-            data: { full_name: fullName },
+            data: profile,
             emailRedirectTo: window.location.origin
           }
         });
