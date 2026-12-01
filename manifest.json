@@ -1,0 +1,10 @@
+{
+  "name": "TimeSphere \u2014 Your Life, Your Time",
+  "short_name": "TimeSphere",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#101827",
+  "description": "Your personal calendar, reminders, meetings and memory vault.",
+  "icons": []
+}
