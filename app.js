@@ -1,7 +1,7 @@
 (()=>{ 
-const $=s=>document.querySelector(s), today=()=>new Date().toISOString().slice(0,10);
+const $=s=>document.querySelector(s), today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const storeKey='timesphere-items-v1';
-let list=new EventLinkedList(), view='dashboard', month=new Date(), miniMonth=new Date(), remindersTimer=null, traversalTimer=null, activeNodeId=null;
+let list=new EventLinkedList(), view='dashboard', month=new Date(), miniMonth=new Date(), remindersTimer=null, traversalTimer=null, activeNodeId=null, notificationRegistration=null, reminderCheckRunning=false;
 let items=JSON.parse(localStorage.getItem(storeKey)||'[]');
 list.rebuildSorted(items);
 const save=()=>{items=list.toArray();localStorage.setItem(storeKey,JSON.stringify(items));if(window.TimeSphereCloud)window.TimeSphereCloud.save(items);};
@@ -157,11 +157,11 @@ function setAppearance(theme){document.documentElement.dataset.theme=theme;local
 $('#theme-toggle').onclick=()=>setAppearance(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $('#auth-theme-toggle').onclick=()=>setAppearance(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $('#menu-btn').onclick=()=>$('#sidebar').classList.toggle('open');
-$('#notify-btn').onclick=async()=>{if(!('Notification'in window)){toast('Notifications are not supported in this browser.');return;}let p=await Notification.requestPermission();toast(p==='granted'?'Notifications enabled. Keep TimeSphere open for reminders.':'Notification permission was not granted.');};
+$('#notify-btn').onclick=async()=>{if(!('Notification'in window)){toast('Notifications are not supported in this browser.');return;}if(!('serviceWorker'in navigator)){toast('This browser cannot run TimeSphere notifications.');return;}try{const p=await Notification.requestPermission();if(p!=='granted'){toast(p==='denied'?'Notifications are blocked in your browser settings.':'Notification permission was not granted.');return;}notificationRegistration=await navigator.serviceWorker.ready;await notificationRegistration.showNotification('TimeSphere notifications enabled',{body:'You will receive reminders while TimeSphere can check your schedule.'});toast('Notifications enabled.');checkReminders();}catch(error){console.error('TimeSphere notification setup failed:',error);toast('Could not enable notifications. Check browser permissions and try again.');}};
 document.querySelectorAll('[data-create]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.create)));
 const savedTheme=localStorage.getItem('timesphere-theme')||'dark';setAppearance(savedTheme);
 $('#today-chip').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date();items.filter(x=>x.notify&&x.date===today()&&x.time).forEach(x=>{let at=new Date(x.date+'T'+x.time);let key='ts-notified-'+x.id+'-'+x.date;if(Math.abs(now-at)<30000&&!sessionStorage.getItem(key)){new Notification('TimeSphere reminder',{body:x.title});sessionStorage.setItem(key,'1');}});}
-remindersTimer=setInterval(checkReminders,15000);if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+async function checkReminders(){if(reminderCheckRunning||!('Notification'in window)||Notification.permission!=='granted')return;reminderCheckRunning=true;try{if(!notificationRegistration&&'serviceWorker'in navigator)notificationRegistration=await navigator.serviceWorker.ready;if(!notificationRegistration)return;const now=new Date();for(const item of items){if(!item.notify||!item.date||!item.time)continue;const at=new Date(`${item.date}T${item.time}`);const age=now.getTime()-at.getTime();const key=`ts-notified-${item.id}-${item.date}`;if(age>=0&&age<=5*60*1000&&!localStorage.getItem(key)){await notificationRegistration.showNotification('TimeSphere reminder',{body:item.title,tag:key,data:{url:'./'}});localStorage.setItem(key,'1');}}}catch(error){console.error('TimeSphere reminder check failed:',error);}finally{reminderCheckRunning=false;}}
+remindersTimer=setInterval(checkReminders,15000);if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(reg=>{notificationRegistration=reg;checkReminders();}).catch(error=>console.error('TimeSphere service worker registration failed:',error)));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkReminders();});window.addEventListener('focus',checkReminders);}
 render();
 })();
